@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  name: sk076-myfirst-ingress
+  namespace: skala-practice
+spec:
+  ingressClassName: public-nginx
+  rules:
+  - host: sk076-ingress.skala25a.project.skala-ai.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: sk076-myfirst-vue-server
+            port:
+              number: 8080
+        path: /start
+        pathType: Prefix
+      - backend:
+          service:
+            name: sk076-myfirst-vue-server
+            port:
+              number: 8080
+        path: /stock
+        pathType: Prefix
+      - backend:
+          service:
+            name: sk076-myfirst-vue-server
+            port:
+              number: 8080
+        path: /wrong
+        pathType: Prefix
+      - backend:
+          service:
+            name: sk076-myfirst-frontend
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - 'sk076-ingress.skala25a.project.skala-ai.com'
+    secretName: sk076-ingress-project-tls-cert
