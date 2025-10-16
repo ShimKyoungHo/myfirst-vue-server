@@ -16,21 +16,21 @@ spec:
             name: sk076-myfirst-vue-server
             port:
               number: 8080
-        path: /start
+        path: /api
         pathType: Prefix
       - backend:
           service:
             name: sk076-myfirst-vue-server
             port:
               number: 8080
-        path: /stock
+        path: /swaggger
         pathType: Prefix
       - backend:
           service:
             name: sk076-myfirst-vue-server
             port:
               number: 8080
-        path: /wrong
+        path: /actuator
         pathType: Prefix
       - backend:
           service:

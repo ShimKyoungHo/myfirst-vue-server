@@ -3,10 +3,10 @@ pipeline {
 
   environment {
     // === 사용자 수정 영역 ===
-    GIT_URL                = 'https://github.com/ShimKyoungHo/myfirst-api-server.git'
+    GIT_URL                = 'https://github.com/ShimKyoungHo/myfirst-vue-server.git'
     GIT_BRANCH             = 'main'            // 또는 main
     GIT_ID                 = 'skala-github-id'   // GitHub PAT credential ID
-    IMAGE_NAME             = 'sk076-myfirst-api-server'    
+    IMAGE_NAME             = 'sk076-myfirst-vue-server'    
     // =======================
     IMAGE_TAG              = '1.0.0'    
     IMAGE_REGISTRY_URL     = 'amdp-registry.skala-ai.com'
@@ -30,13 +30,47 @@ pipeline {
       }
     }
 
-    stage('Build with Maven') {
+    stage('Install deps (Vue)') {
       steps {
-        echo 'Build with Maven'
-        sh 'mvn clean package -DskipTests'
-        sh 'ls -al'
+        sh '''
+          set -eux
+          node -v
+          npm -v
+
+          export npm_config_platform=linux
+          export npm_config_arch=x64
+
+          if [ -f package-lock.json ]; then
+            echo "[npm] lockfile 존재 -> npm ci 시도"
+            if ! npm ci --no-audit --no-fund; then
+              echo "[npm] npm ci 실패: lockfile 불일치. install로 보정"
+              rm -rf node_modules
+              npm install --no-audit --no-fund
+            fi
+          else
+            echo "[npm] lockfile 없음 -> npm install"
+            npm install --no-audit --no-fund
+          fi
+        '''
       }
     }
+
+    stage('Build with Node.js') {
+      steps {
+        echo 'Build with Node.js (Vue)'
+        sh '''
+          set -eux
+          node -v
+          npm -v
+          npm run build
+          ls -al
+          ls -al dist || true
+        '''
+        archiveArtifacts artifacts: 'dist/**', fingerprint: true, onlyIfSuccessful: true
+      }
+    }
+
+
 
     // 태그/이미지 경로 계산 (메타)
     stage('Compute Image Meta') {
